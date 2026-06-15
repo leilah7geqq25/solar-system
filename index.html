@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>探索太阳系</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: #0a0a1a;
+            color: #e0e0e0;
+            overflow-x: hidden;
+        }
+
+        /* 星空背景 */
+        .stars {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle var(--dur) ease-in-out infinite;
+            animation-delay: var(--delay);
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+
+        /* 主容器 */
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* 头部 */
+        header {
+            text-align: center;
+            padding: 60px 20px 40px;
+        }
+
+        header h1 {
+            font-size: 3.5rem;
+            font-weight: 300;
+            letter-spacing: 0.15em;
+            background: linear-gradient(135deg, #f5af19, #f12711, #f5af19);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        header .subtitle {
+            font-size: 1.1rem;
+            color: #8888aa;
+            letter-spacing: 0.3em;
+        }
+
+        /* 太阳系展示区 */
+        .solar-system {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 500px;
+            margin: 20px 0;
+            position: relative;
+        }
+
+        .sun {
+            width: 120px;
+            height: 120px;
+            background: radial-gradient(circle, #fff7ae 0%, #f5af19 30%, #f12711 70%, #8b0000 100%);
+            border-radius: 50%;
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 0 60px #f5af19, 0 0 120px #f12711, 0 0 200px rgba(245, 175, 25, 0.4);
+            animation: pulse 2s ease-in-out infinite;
+            z-index: 2;
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 60px #f5af19, 0 0 120px #f12711, 0 0 200px rgba(245, 175, 25, 0.4); }
+            50% { box-shadow: 0 0 80px #f5af19, 0 0 150px #f12711, 0 0 240px rgba(245, 175, 25, 0.6); }
+        }
+
+        .planet-info {
+            text-align: center;
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 3;
+        }
+
+        .planet-name {
+            font-size: 2rem;
+            font-weight: 300;
+            letter-spacing: 0.1em;
+        }
+
+        .planet-desc {
+            color: #8888aa;
+            margin-top: 5px;
+            font-size: 0.95rem;
+        }
+
+        /* 行星卡片 */
+        .planets-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 20px;
+            padding: 40px 0;
+        }
+
+        .planet-card {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 25px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .planet-card:hover {
+            transform: translateY(-8px);
+            border-color: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .planet-card:hover .planet-icon {
+            transform: scale(1.2);
+        }
+
+        .planet-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0;
+            right: 0; bottom: 0;
+            background: var(--planet-glow);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            border-radius: 16px;
+        }
+
+        .planet-card:hover::before {
+            opacity: 0.1;
+        }
+
+        .planet-icon {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            margin: 0 auto 15px;
+            transition: transform 0.4s ease;
+            position: relative;
+            z-index: 1;
+        }
+
+        .planet-card h3 {
+            font-size: 1.2rem;
+            font-weight: 500;
+            margin-bottom: 5px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .planet-card p {
+            color: #8888aa;
+            font-size: 0.85rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .planet-card .fact {
+            margin-top: 8px;
+            font-size: 0.75rem;
+            color: #6666aa;
+        }
+
+        /* 数据面板 */
+        .data-panel {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 30px;
+            margin: 20px 0;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .data-item {
+            text-align: center;
+            padding: 15px;
+            border-right: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .data-item:last-child {
+            border-right: none;
+        }
+
+        .data-value {
+            font-size: 2rem;
+            font-weight: 300;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .data-label {
+            color: #8888aa;
+            font-size: 0.85rem;
+            margin-top: 5px;
+        }
+
+        /* 页脚 */
+        footer {
+            text-align: center;
+            padding: 40px;
+            color: #555;
+            font-size: 0.85rem;
+        }
+
+        footer a {
+            color: #667eea;
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* 响应式 */
+        @media (max-width: 768px) {
+            header h1 { font-size: 2.2rem; }
+            .planets-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+            .data-item { border-right: none; border-bottom: 1px solid rgba(255,255,255,0.06); }
+        }
+    </style>
+</head>
+<body>
+    <!-- 星空背景 -->
+    <div class="stars" id="stars"></div>
+
+    <div class="container">
+        <!-- 头部 -->
+        <header>
+            <h1>探 索 太 阳 系</h1>
+            <p class="subtitle">S O L A R &nbsp; S Y S T E M</p>
+        </header>
+
+        <!-- 太阳系动画区 -->
+        <div class="solar-system">
+            <div class="sun" id="sun"></div>
+            <div class="planet-info" id="planetInfo">
+                <div class="planet-name">☀️ 太阳</div>
+                <div class="planet-desc">一颗黄矮星，太阳系的中心</div>
+            </div>
+        </div>
+
+        <!-- 行星卡片 -->
+        <div class="planets-grid" id="planetsGrid">
+            <!-- JS动态生成 -->
+        </div>
+
+        <!-- 数据面板 -->
+        <div class="data-panel">
+            <div class="data-item">
+                <div class="data-value">8</div>
+                <div class="data-label">行星</div>
+            </div>
+            <div class="data-item">
+                <div class="data-value">200+</div>
+                <div class="data-label">已发现卫星</div>
+            </div>
+            <div class="data-item">
+                <div class="data-value">46亿</div>
+                <div class="data-label">年龄（年）</div>
+            </div>
+            <div class="data-item">
+                <div class="data-value">1.989×10³⁰</div>
+                <div class="data-label">太阳质量 (kg)</div>
+            </div>
+        </div>
+
+        <!-- 页脚 -->
+        <footer>
+            <p>仰望星空，探索宇宙的奥秘 🌌</p>
+            <p style="margin-top:8px;">
+                数据来源：
+                <a href="https://science.nasa.gov/solar-system/" target="_blank">NASA Solar System Exploration</a>
+            </p>
+        </footer>
+    </div>
+
+    <script>
+        // 生成星空
+        const starsContainer = document.getElementById('stars');
+        const starCount = 200;
+        for (let i = 0; i < starCount; i++) {
+            const star = document.createElement('div');
+            star.className = 'star';
+            const size = Math.random() * 3 + 1;
+            star.style.width = size + 'px';
+            star.style.height = size + 'px';
+            star.style.left = Math.random() * 100 + '%';
+            star.style.top = Math.random() * 100 + '%';
+            star.style.setProperty('--dur', (Math.random() * 3 + 2) + 's');
+            star.style.setProperty('--delay', (Math.random() * 5) + 's');
+            starsContainer.appendChild(star);
+        }
+
+        // 行星数据
+        const planets = [
+            {
+                name: '水星',
+                nameEn: 'Mercury',
+                icon: '☿',
+                color: '#b0b0b0',
+                gradient: 'linear-gradient(135deg, #8a8a8a, #c0c0c0)',
+                glow: 'rgba(176,176,176,0.3)',
+                desc: '最小、最靠近太阳的行星',
+                fact: '表面温度：-180°C ~ 430°C'
+            },
+            {
+                name: '金星',
+                nameEn: 'Venus',
+                icon: '♀',
+                color: '#e8cda0',
+                gradient: 'linear-gradient(135deg, #c4956a, #f0d5a8)',
+                glow: 'rgba(232,205,160,0.3)',
+                desc: '最亮的行星，被称为启明星',
+                fact: '表面温度：462°C（最热）'
+            },
+            {
+                name: '地球',
+                nameEn: 'Earth',
+                icon: '🌍',
+                color: '#4da6ff',
+                gradient: 'linear-gradient(135deg, #1a73e8, #34a853, #4da6ff)',
+                glow: 'rgba(77,166,255,0.3)',
+                desc: '我们的家园，已知唯一有生命的星球',
+                fact: '直径：12,742 km'
+            },
+            {
+                name: '火星',
+                nameEn: 'Mars',
+                icon: '♂',
+                color: '#e0553d',
+                gradient: 'linear-gradient(135deg, #c0392b, #e74c3c)',
+                glow: 'rgba(224,85,61,0.3)',
+                desc: '红色星球，人类探索的目标',
+                fact: '拥有太阳系最高的山——奥林帕斯山'
+            },
+            {
+                name: '木星',
+                nameEn: 'Jupiter',
+                icon: '♃',
+                color: '#d4a574',
+                gradient: 'linear-gradient(135deg, #c8956c, #e8c99b, #d4a574)',
+                glow: 'rgba(212,165,116,0.3)',
+                desc: '太阳系最大的行星，气态巨行星',
+                fact: '大红斑风暴已持续350+年'
+            },
+            {
+                name: '土星',
+                nameEn: 'Saturn',
+                icon: '🪐',
+                color: '#f4d03f',
+                gradient: 'linear-gradient(135deg, #d4a843, #f9e076)',
+                glow: 'rgba(244,208,63,0.3)',
+                desc: '以壮观的环系统闻名',
+                fact: '密度比水还低，理论上能浮在水上'
+            },
+            {
+                name: '天王星',
+                nameEn: 'Uranus',
+                icon: '⛢',
+                color: '#7ec8e3',
+                gradient: 'linear-gradient(135deg, #5b9bd5, #a8d8ea)',
+                glow: 'rgba(126,200,227,0.3)',
+                desc: '侧躺着旋转的冰巨行星',
+                fact: '轴倾斜约98°，几乎"躺着"公转'
+            },
+            {
+                name: '海王星',
+                nameEn: 'Neptune',
+                icon: '♆',
+                color: '#4169e1',
+                gradient: 'linear-gradient(135deg, #1a3a8a, #5b7fff)',
+                glow: 'rgba(65,105,225,0.3)',
+                desc: '最远的行星，风速极快',
+                fact: '拥有太阳系最快的风——2,100 km/h'
+            }
+        ];
+
+        // 生成行星卡片
+        const grid = document.getElementById('planetsGrid');
+        const planetInfo = document.getElementById('planetInfo');
+
+        planets.forEach(planet => {
+            const card = document.createElement('div');
+            card.className = 'planet-card';
+            card.style.setProperty('--planet-glow', planet.glow);
+            card.innerHTML = `
+                <div class="planet-icon" style="background: ${planet.gradient};"></div>
+                <h3>${planet.name}</h3>
+                <p>${planet.desc}</p>
+                <div class="fact">${planet.fact}</div>
+            `;
+
+            card.addEventListener('click', () => {
+                planetInfo.innerHTML = `
+                    <div class="planet-name">${planet.icon} ${planet.name}</div>
+                    <div class="planet-desc">${planet.nameEn} — ${planet.desc}</div>
+                `;
+                card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+                // 卡片点击动画
+                card.style.transform = 'scale(1.05)';
+                setTimeout(() => { card.style.transform = ''; }, 200);
+            });
+
+            grid.appendChild(card);
+        });
+    </script>
+</body>
+</html>
