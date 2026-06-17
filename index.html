@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>探索太阳系</title>
+    <title>🌸 我的小花园</title>
     <style>
         * {
             margin: 0;
@@ -13,38 +13,53 @@
 
         body {
             font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
-            background: #0a0a1a;
-            color: #e0e0e0;
+            background: linear-gradient(180deg, #87CEEB 0%, #b8e4a8 40%, #7cb342 100%);
+            color: #3e2723;
             overflow-x: hidden;
+            min-height: 100vh;
         }
 
-        /* 星空背景 */
-        .stars {
+        /* 飘落花瓣背景 */
+        .petals {
             position: fixed;
             top: 0; left: 0;
             width: 100%; height: 100%;
             pointer-events: none;
             z-index: 0;
+            overflow: hidden;
         }
 
-        .star {
+        .petal {
             position: absolute;
-            background: white;
-            border-radius: 50%;
-            animation: twinkle var(--dur) ease-in-out infinite;
+            font-size: 1.4rem;
+            animation: fall var(--dur) linear infinite;
             animation-delay: var(--delay);
+            top: -40px;
+            opacity: 0.7;
         }
 
-        @keyframes twinkle {
-            0%, 100% { opacity: 0.3; }
-            50% { opacity: 1; }
+        @keyframes fall {
+            0% {
+                transform: translateY(-40px) rotate(0deg) translateX(0px);
+                opacity: 0;
+            }
+            5% {
+                opacity: 0.7;
+            }
+            95% {
+                opacity: 0.7;
+            }
+            100% {
+                transform: translateY(105vh) rotate(var(--rot)) translateX(var(--drift));
+                opacity: 0;
+            }
         }
 
         /* 主容器 */
         .container {
             position: relative;
             z-index: 1;
-            max-width: 1200px;
+            max-width: 900px;
             margin: 0 auto;
             padding: 20px;
         }
@@ -52,168 +67,408 @@
         /* 头部 */
         header {
             text-align: center;
-            padding: 60px 20px 40px;
+            padding: 40px 20px 20px;
         }
 
         header h1 {
-            font-size: 3.5rem;
-            font-weight: 300;
-            letter-spacing: 0.15em;
-            background: linear-gradient(135deg, #f5af19, #f12711, #f5af19);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            margin-bottom: 10px;
+            font-size: 3rem;
+            font-weight: 500;
+            letter-spacing: 0.1em;
+            color: #2e5c1a;
+            text-shadow: 0 2px 8px rgba(255,255,255,0.5);
+            margin-bottom: 6px;
         }
 
         header .subtitle {
-            font-size: 1.1rem;
-            color: #8888aa;
-            letter-spacing: 0.3em;
+            font-size: 1rem;
+            color: #5d8a3c;
+            letter-spacing: 0.4em;
+            font-weight: 400;
         }
 
-        /* 太阳系展示区 */
-        .solar-system {
+        /* 选中提示 */
+        .selection-bar {
+            text-align: center;
+            padding: 10px 20px;
+            margin: 10px auto;
+            max-width: 500px;
+            background: rgba(255,255,255,0.6);
+            backdrop-filter: blur(10px);
+            border-radius: 30px;
+            font-size: 1rem;
+            color: #4a7c2e;
+            transition: all 0.3s ease;
+            min-height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .selection-bar .hint {
+            font-size: 0.9rem;
+            color: #888;
+        }
+
+        .selection-bar .selected-name {
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        /* 花园格子区域 */
+        .garden-section {
             display: flex;
             justify-content: center;
-            align-items: center;
-            min-height: 500px;
-            margin: 20px 0;
-            position: relative;
+            padding: 10px 0 20px;
         }
 
-        .sun {
-            width: 120px;
-            height: 120px;
-            background: radial-gradient(circle, #fff7ae 0%, #f5af19 30%, #f12711 70%, #8b0000 100%);
-            border-radius: 50%;
-            position: absolute;
-            left: 50%;
-            top: 50%;
-            transform: translate(-50%, -50%);
-            box-shadow: 0 0 60px #f5af19, 0 0 120px #f12711, 0 0 200px rgba(245, 175, 25, 0.4);
-            animation: pulse 2s ease-in-out infinite;
-            z-index: 2;
-        }
-
-        @keyframes pulse {
-            0%, 100% { box-shadow: 0 0 60px #f5af19, 0 0 120px #f12711, 0 0 200px rgba(245, 175, 25, 0.4); }
-            50% { box-shadow: 0 0 80px #f5af19, 0 0 150px #f12711, 0 0 240px rgba(245, 175, 25, 0.6); }
-        }
-
-        .planet-info {
-            text-align: center;
-            position: absolute;
-            bottom: 40px;
-            left: 50%;
-            transform: translateX(-50%);
-            z-index: 3;
-        }
-
-        .planet-name {
-            font-size: 2rem;
-            font-weight: 300;
-            letter-spacing: 0.1em;
-        }
-
-        .planet-desc {
-            color: #8888aa;
-            margin-top: 5px;
-            font-size: 0.95rem;
-        }
-
-        /* 行星卡片 */
-        .planets-grid {
+        .garden-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-            gap: 20px;
-            padding: 40px 0;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            max-width: 500px;
+            width: 100%;
+            padding: 20px;
+            background: rgba(139, 90, 43, 0.25);
+            border-radius: 24px;
+            border: 4px solid #6d4c2e;
+            box-shadow: inset 0 4px 20px rgba(0,0,0,0.15), 0 8px 30px rgba(0,0,0,0.2);
         }
 
-        .planet-card {
-            background: rgba(255, 255, 255, 0.04);
-            border: 1px solid rgba(255, 255, 255, 0.08);
+        .garden-plot {
+            aspect-ratio: 1;
+            background: linear-gradient(180deg, #8B6914 0%, #6B3A1F 100%);
             border-radius: 16px;
-            padding: 25px 20px;
-            text-align: center;
+            border: 3px solid #5a3a1e;
             cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             transition: all 0.3s ease;
             position: relative;
             overflow: hidden;
+            box-shadow: inset 0 2px 8px rgba(0,0,0,0.3);
+            font-size: 2.6rem;
         }
 
-        .planet-card:hover {
-            transform: translateY(-8px);
-            border-color: rgba(255, 255, 255, 0.2);
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        .garden-plot::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse at center, rgba(255,255,255,0.05) 0%, transparent 70%);
+            pointer-events: none;
+            border-radius: 13px;
         }
 
-        .planet-card:hover .planet-icon {
+        .garden-plot:hover {
+            transform: translateY(-3px);
+            box-shadow: inset 0 2px 8px rgba(0,0,0,0.3), 0 6px 16px rgba(0,0,0,0.3);
+            border-color: #8B7355;
+        }
+
+        .garden-plot.empty {
+            background: linear-gradient(180deg, #a0722e 0%, #7b4a1e 100%);
+            font-size: 1.6rem;
+            color: rgba(255,255,255,0.3);
+        }
+
+        .garden-plot.empty:hover {
+            background: linear-gradient(180deg, #b8843e 0%, #8b5a2e 100%);
+            color: rgba(255,255,255,0.5);
+        }
+
+        .garden-plot.planted {
+            cursor: pointer;
+        }
+
+        .garden-plot .growth-bar-wrap {
+            position: absolute;
+            bottom: 6px;
+            left: 10%;
+            width: 80%;
+            height: 4px;
+            background: rgba(0,0,0,0.25);
+            border-radius: 2px;
+            z-index: 2;
+        }
+
+        .garden-plot .growth-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #81c784, #4caf50, #ffeb3b);
+            border-radius: 2px;
+            transition: width 0.5s ease;
+        }
+
+        /* 花朵成长阶段样式 */
+        .flower-stage-0 { font-size: 2rem; opacity: 0.7; }
+        .flower-stage-1 { font-size: 2.4rem; opacity: 0.85; }
+        .flower-stage-2 { font-size: 2.8rem; opacity: 0.95; }
+        .flower-stage-3 {
+            font-size: 3rem;
+            animation: bloom-glow 2s ease-in-out infinite;
+        }
+
+        @keyframes bloom-glow {
+            0%, 100% {
+                filter: drop-shadow(0 0 6px rgba(255,215,0,0.4));
+            }
+            50% {
+                filter: drop-shadow(0 0 14px rgba(255,215,0,0.8)) drop-shadow(0 0 6px rgba(255,255,255,0.5));
+            }
+        }
+
+        /* 操作弹窗 */
+        .action-popup {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.35);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .action-popup.show {
+            display: flex;
+        }
+
+        .action-card {
+            background: #fffef5;
+            border-radius: 20px;
+            padding: 30px 28px;
+            text-align: center;
+            min-width: 300px;
+            max-width: 360px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+            animation: pop-in 0.3s ease;
+            position: relative;
+        }
+
+        @keyframes pop-in {
+            0% { transform: scale(0.85); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .action-card .close-btn {
+            position: absolute;
+            top: 12px;
+            right: 16px;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #999;
+            line-height: 1;
+        }
+
+        .action-card .close-btn:hover {
+            color: #333;
+        }
+
+        .action-card .flower-display {
+            font-size: 4rem;
+            margin: 8px 0;
+        }
+
+        .action-card .flower-name {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #3e2723;
+        }
+
+        .action-card .growth-bar {
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            margin: 14px 0 20px;
+            overflow: hidden;
+        }
+
+        .action-card .growth-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #81c784, #4caf50, #ffeb3b, #ff9800);
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        .action-card .growth-label {
+            font-size: 0.85rem;
+            color: #888;
+            margin-bottom: 4px;
+        }
+
+        .action-card .btn-row {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 30px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: 500;
+            letter-spacing: 0.05em;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .action-btn:active {
+            transform: scale(0.95);
+        }
+
+        .btn-water {
+            background: #64b5f6;
+            color: #fff;
+        }
+        .btn-water:hover {
+            background: #42a5f5;
+            box-shadow: 0 4px 14px rgba(66,165,245,0.4);
+        }
+
+        .btn-fertilize {
+            background: #ffb74d;
+            color: #fff;
+        }
+        .btn-fertilize:hover {
+            background: #ffa726;
+            box-shadow: 0 4px 14px rgba(255,167,38,0.4);
+        }
+
+        .btn-remove {
+            background: #ef5350;
+            color: #fff;
+        }
+        .btn-remove:hover {
+            background: #e53935;
+            box-shadow: 0 4px 14px rgba(229,57,53,0.4);
+        }
+
+        /* 浇水和施肥动画 */
+        .water-drop {
+            position: absolute;
+            font-size: 1.2rem;
+            animation: drop-fall 0.8s ease-in forwards;
+            pointer-events: none;
+            z-index: 50;
+        }
+
+        @keyframes drop-fall {
+            0% { transform: translateY(-30px); opacity: 1; }
+            100% { transform: translateY(20px); opacity: 0; }
+        }
+
+        .fertile-spark {
+            position: absolute;
+            font-size: 1rem;
+            animation: spark-up 0.9s ease-out forwards;
+            pointer-events: none;
+            z-index: 50;
+        }
+
+        @keyframes spark-up {
+            0% { transform: translateY(0) scale(0.5); opacity: 1; }
+            100% { transform: translateY(-40px) scale(1.4); opacity: 0; }
+        }
+
+        /* 花朵选择卡片 */
+        .flower-selection {
+            padding: 10px 0;
+        }
+
+        .flower-selection h3 {
+            text-align: center;
+            color: #4a7c2e;
+            font-weight: 400;
+            margin-bottom: 12px;
+            font-size: 1rem;
+            letter-spacing: 0.1em;
+        }
+
+        .flowers-row {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .flower-card {
+            background: rgba(255,255,255,0.7);
+            backdrop-filter: blur(6px);
+            border: 2px solid rgba(255,255,255,0.6);
+            border-radius: 16px;
+            padding: 14px 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 80px;
+            user-select: none;
+        }
+
+        .flower-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 10px 24px rgba(0,0,0,0.12);
+            border-color: #a5d6a7;
+        }
+
+        .flower-card.selected {
+            border-color: #4caf50;
+            background: rgba(232,245,233,0.9);
+            box-shadow: 0 0 0 4px rgba(76,175,80,0.2);
+            transform: translateY(-6px);
+        }
+
+        .flower-card .card-emoji {
+            font-size: 2.4rem;
+            display: block;
+            margin-bottom: 4px;
+            transition: transform 0.3s ease;
+        }
+
+        .flower-card:hover .card-emoji {
             transform: scale(1.2);
         }
 
-        .planet-card::before {
-            content: '';
-            position: absolute;
-            top: 0; left: 0;
-            right: 0; bottom: 0;
-            background: var(--planet-glow);
-            opacity: 0;
-            transition: opacity 0.3s ease;
-            border-radius: 16px;
-        }
-
-        .planet-card:hover::before {
-            opacity: 0.1;
-        }
-
-        .planet-icon {
-            width: 70px;
-            height: 70px;
-            border-radius: 50%;
-            margin: 0 auto 15px;
-            transition: transform 0.4s ease;
-            position: relative;
-            z-index: 1;
-        }
-
-        .planet-card h3 {
-            font-size: 1.2rem;
-            font-weight: 500;
-            margin-bottom: 5px;
-            position: relative;
-            z-index: 1;
-        }
-
-        .planet-card p {
-            color: #8888aa;
+        .flower-card .card-name {
             font-size: 0.85rem;
-            position: relative;
-            z-index: 1;
+            color: #5d4037;
+            font-weight: 500;
         }
 
-        .planet-card .fact {
-            margin-top: 8px;
-            font-size: 0.75rem;
-            color: #6666aa;
+        .flower-card .card-color-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 2px;
+            vertical-align: middle;
+            position: relative;
+            top: -1px;
         }
 
         /* 数据面板 */
         .data-panel {
-            background: rgba(255, 255, 255, 0.03);
-            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(255,255,255,0.55);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255,255,255,0.5);
             border-radius: 16px;
-            padding: 30px;
-            margin: 20px 0;
+            padding: 20px;
+            margin: 16px 0;
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 20px;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 12px;
         }
 
         .data-item {
             text-align: center;
-            padding: 15px;
-            border-right: 1px solid rgba(255, 255, 255, 0.06);
+            padding: 10px;
+            border-right: 1px solid rgba(0,0,0,0.06);
         }
 
         .data-item:last-child {
@@ -221,230 +476,468 @@
         }
 
         .data-value {
-            font-size: 2rem;
-            font-weight: 300;
-            background: linear-gradient(135deg, #667eea, #764ba2);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
+            font-size: 1.8rem;
+            font-weight: 500;
+            color: #2e5c1a;
         }
 
         .data-label {
-            color: #8888aa;
-            font-size: 0.85rem;
-            margin-top: 5px;
+            color: #6d8a5c;
+            font-size: 0.82rem;
+            margin-top: 2px;
         }
 
         /* 页脚 */
         footer {
             text-align: center;
-            padding: 40px;
-            color: #555;
-            font-size: 0.85rem;
+            padding: 30px;
+            color: #5d8a3c;
+            font-size: 0.9rem;
+            letter-spacing: 0.05em;
         }
 
-        footer a {
-            color: #667eea;
-            text-decoration: none;
-        }
-
-        footer a:hover {
-            text-decoration: underline;
+        footer .credits {
+            font-size: 0.78rem;
+            color: #8aab6e;
+            margin-top: 6px;
         }
 
         /* 响应式 */
-        @media (max-width: 768px) {
-            header h1 { font-size: 2.2rem; }
-            .planets-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
-            .data-item { border-right: none; border-bottom: 1px solid rgba(255,255,255,0.06); }
+        @media (max-width: 600px) {
+            header h1 { font-size: 2rem; }
+            .garden-grid {
+                gap: 10px;
+                padding: 14px;
+                max-width: 340px;
+            }
+            .garden-plot { font-size: 2rem; border-radius: 12px; }
+            .flower-stage-0 { font-size: 1.5rem; }
+            .flower-stage-1 { font-size: 1.8rem; }
+            .flower-stage-2 { font-size: 2.2rem; }
+            .flower-stage-3 { font-size: 2.4rem; }
+            .flower-card { min-width: 60px; padding: 10px 6px; }
+            .flower-card .card-emoji { font-size: 1.8rem; }
+            .flower-card .card-name { font-size: 0.72rem; }
+            .data-item { border-right: none; border-bottom: 1px solid rgba(0,0,0,0.06); }
+            .data-panel { grid-template-columns: 1fr 1fr; }
+            .action-card { min-width: 260px; padding: 24px 20px; }
         }
     </style>
 </head>
 <body>
-    <!-- 星空背景 -->
-    <div class="stars" id="stars"></div>
+    <!-- 飘落花瓣 -->
+    <div class="petals" id="petals"></div>
 
     <div class="container">
         <!-- 头部 -->
         <header>
-            <h1>探 索 太 阳 系</h1>
-            <p class="subtitle">S O L A R &nbsp; S Y S T E M</p>
+            <h1>🌸 我的小花园 🌸</h1>
+            <p class="subtitle">Plant · Water · Grow · Bloom</p>
         </header>
 
-        <!-- 太阳系动画区 -->
-        <div class="solar-system">
-            <div class="sun" id="sun"></div>
-            <div class="planet-info" id="planetInfo">
-                <div class="planet-name">☀️ 太阳</div>
-                <div class="planet-desc">一颗黄矮星，太阳系的中心</div>
+        <!-- 选中状态提示 -->
+        <div class="selection-bar" id="selectionBar">
+            <span class="hint">👆 先选一种花，再点击空地种植</span>
+        </div>
+
+        <!-- 3×3 花园 -->
+        <div class="garden-section">
+            <div class="garden-grid" id="gardenGrid">
+                <!-- JS 动态生成 9 个格子 -->
             </div>
         </div>
 
-        <!-- 行星卡片 -->
-        <div class="planets-grid" id="planetsGrid">
-            <!-- JS动态生成 -->
+        <!-- 操作弹窗 -->
+        <div class="action-popup" id="actionPopup">
+            <div class="action-card">
+                <button class="close-btn" id="closePopup">✕</button>
+                <div class="flower-display" id="popupEmoji">🌸</div>
+                <div class="flower-name" id="popupName">樱花</div>
+                <div class="growth-label" id="popupStage">🌱 幼苗期</div>
+                <div class="growth-bar">
+                    <div class="growth-bar-fill" id="popupGrowthBar" style="width: 20%;"></div>
+                </div>
+                <div class="btn-row">
+                    <button class="action-btn btn-water" id="btnWater">💧 浇水</button>
+                    <button class="action-btn btn-fertilize" id="btnFertilize">🧪 施肥</button>
+                    <button class="action-btn btn-remove" id="btnRemove">🚮 铲除</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 花朵选择 -->
+        <div class="flower-selection">
+            <h3>🌿 选择你要种植的花花</h3>
+            <div class="flowers-row" id="flowersRow">
+                <!-- JS 动态生成 -->
+            </div>
         </div>
 
         <!-- 数据面板 -->
-        <div class="data-panel">
+        <div class="data-panel" id="dataPanel">
             <div class="data-item">
-                <div class="data-value">8</div>
-                <div class="data-label">行星</div>
+                <div class="data-value" id="statPlanted">0</div>
+                <div class="data-label">🌱 已种花朵</div>
             </div>
             <div class="data-item">
-                <div class="data-value">200+</div>
-                <div class="data-label">已发现卫星</div>
+                <div class="data-value" id="statWatered">0</div>
+                <div class="data-label">💧 浇水次数</div>
             </div>
             <div class="data-item">
-                <div class="data-value">46亿</div>
-                <div class="data-label">年龄（年）</div>
+                <div class="data-value" id="statFertilized">0</div>
+                <div class="data-label">🧪 施肥次数</div>
             </div>
             <div class="data-item">
-                <div class="data-value">1.989×10³⁰</div>
-                <div class="data-label">太阳质量 (kg)</div>
+                <div class="data-value" id="statBloomed">0</div>
+                <div class="data-label">🌸 已绽放</div>
             </div>
         </div>
 
         <!-- 页脚 -->
         <footer>
-            <p>仰望星空，探索宇宙的奥秘 🌌</p>
-            <p style="margin-top:8px;">
-                数据来源：
-                <a href="https://science.nasa.gov/solar-system/" target="_blank">NASA Solar System Exploration</a>
-            </p>
+            <p>🌿 用心浇灌，静待花开 🌿</p>
+            <p class="credits">每一朵花都有自己的节奏，不必着急</p>
         </footer>
     </div>
 
     <script>
-        // 生成星空
-        const starsContainer = document.getElementById('stars');
-        const starCount = 200;
-        for (let i = 0; i < starCount; i++) {
-            const star = document.createElement('div');
-            star.className = 'star';
-            const size = Math.random() * 3 + 1;
-            star.style.width = size + 'px';
-            star.style.height = size + 'px';
-            star.style.left = Math.random() * 100 + '%';
-            star.style.top = Math.random() * 100 + '%';
-            star.style.setProperty('--dur', (Math.random() * 3 + 2) + 's');
-            star.style.setProperty('--delay', (Math.random() * 5) + 's');
-            starsContainer.appendChild(star);
-        }
-
-        // 行星数据
-        const planets = [
-            {
-                name: '水星',
-                nameEn: 'Mercury',
-                icon: '☿',
-                color: '#b0b0b0',
-                gradient: 'linear-gradient(135deg, #8a8a8a, #c0c0c0)',
-                glow: 'rgba(176,176,176,0.3)',
-                desc: '最小、最靠近太阳的行星',
-                fact: '表面温度：-180°C ~ 430°C'
-            },
-            {
-                name: '金星',
-                nameEn: 'Venus',
-                icon: '♀',
-                color: '#e8cda0',
-                gradient: 'linear-gradient(135deg, #c4956a, #f0d5a8)',
-                glow: 'rgba(232,205,160,0.3)',
-                desc: '最亮的行星，被称为启明星',
-                fact: '表面温度：462°C（最热）'
-            },
-            {
-                name: '地球',
-                nameEn: 'Earth',
-                icon: '🌍',
-                color: '#4da6ff',
-                gradient: 'linear-gradient(135deg, #1a73e8, #34a853, #4da6ff)',
-                glow: 'rgba(77,166,255,0.3)',
-                desc: '我们的家园，已知唯一有生命的星球',
-                fact: '直径：12,742 km'
-            },
-            {
-                name: '火星',
-                nameEn: 'Mars',
-                icon: '♂',
-                color: '#e0553d',
-                gradient: 'linear-gradient(135deg, #c0392b, #e74c3c)',
-                glow: 'rgba(224,85,61,0.3)',
-                desc: '红色星球，人类探索的目标',
-                fact: '拥有太阳系最高的山——奥林帕斯山'
-            },
-            {
-                name: '木星',
-                nameEn: 'Jupiter',
-                icon: '♃',
-                color: '#d4a574',
-                gradient: 'linear-gradient(135deg, #c8956c, #e8c99b, #d4a574)',
-                glow: 'rgba(212,165,116,0.3)',
-                desc: '太阳系最大的行星，气态巨行星',
-                fact: '大红斑风暴已持续350+年'
-            },
-            {
-                name: '土星',
-                nameEn: 'Saturn',
-                icon: '🪐',
-                color: '#f4d03f',
-                gradient: 'linear-gradient(135deg, #d4a843, #f9e076)',
-                glow: 'rgba(244,208,63,0.3)',
-                desc: '以壮观的环系统闻名',
-                fact: '密度比水还低，理论上能浮在水上'
-            },
-            {
-                name: '天王星',
-                nameEn: 'Uranus',
-                icon: '⛢',
-                color: '#7ec8e3',
-                gradient: 'linear-gradient(135deg, #5b9bd5, #a8d8ea)',
-                glow: 'rgba(126,200,227,0.3)',
-                desc: '侧躺着旋转的冰巨行星',
-                fact: '轴倾斜约98°，几乎"躺着"公转'
-            },
-            {
-                name: '海王星',
-                nameEn: 'Neptune',
-                icon: '♆',
-                color: '#4169e1',
-                gradient: 'linear-gradient(135deg, #1a3a8a, #5b7fff)',
-                glow: 'rgba(65,105,225,0.3)',
-                desc: '最远的行星，风速极快',
-                fact: '拥有太阳系最快的风——2,100 km/h'
-            }
+        // === 花朵数据 ===
+        const flowerTypes = [
+            { id: 'sakura',  name: '樱花',   emoji: '🌸', color: '#ffb7c5', dotColor: '#ff8fa0' },
+            { id: 'sunflower', name: '向日葵', emoji: '🌻', color: '#ffe082', dotColor: '#ffc107' },
+            { id: 'rose',    name: '玫瑰',   emoji: '🌹', color: '#ef5350', dotColor: '#c62828' },
+            { id: 'hibiscus',name: '芙蓉',   emoji: '🌺', color: '#f48fb1', dotColor: '#e91e63' },
+            { id: 'tulip',   name: '郁金香', emoji: '🌷', color: '#ffab91', dotColor: '#ff5722' },
+            { id: 'daisy',   name: '雏菊',   emoji: '🌼', color: '#fff9c4', dotColor: '#fdd835' },
         ];
 
-        // 生成行星卡片
-        const grid = document.getElementById('planetsGrid');
-        const planetInfo = document.getElementById('planetInfo');
+        // === 花园状态 ===
+        const gardenPlots = new Array(9).fill(null);
+        let selectedFlowerId = null;
+        let popupTargetIndex = null;
 
-        planets.forEach(planet => {
-            const card = document.createElement('div');
-            card.className = 'planet-card';
-            card.style.setProperty('--planet-glow', planet.glow);
-            card.innerHTML = `
-                <div class="planet-icon" style="background: ${planet.gradient};"></div>
-                <h3>${planet.name}</h3>
-                <p>${planet.desc}</p>
-                <div class="fact">${planet.fact}</div>
-            `;
+        // 统计数据
+        let stats = {
+            totalPlanted: 0,
+            totalWatered: 0,
+            totalFertilized: 0,
+        };
 
-            card.addEventListener('click', () => {
-                planetInfo.innerHTML = `
-                    <div class="planet-name">${planet.icon} ${planet.name}</div>
-                    <div class="planet-desc">${planet.nameEn} — ${planet.desc}</div>
-                `;
-                card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        function getBloomedCount() {
+            return gardenPlots.filter(p => p && p.growth >= 100).length;
+        }
 
-                // 卡片点击动画
-                card.style.transform = 'scale(1.05)';
-                setTimeout(() => { card.style.transform = ''; }, 200);
+        // === DOM 引用 ===
+        const gardenGrid = document.getElementById('gardenGrid');
+        const flowersRow = document.getElementById('flowersRow');
+        const selectionBar = document.getElementById('selectionBar');
+        const actionPopup = document.getElementById('actionPopup');
+        const popupEmoji = document.getElementById('popupEmoji');
+        const popupName = document.getElementById('popupName');
+        const popupStage = document.getElementById('popupStage');
+        const popupGrowthBar = document.getElementById('popupGrowthBar');
+        const btnWater = document.getElementById('btnWater');
+        const btnFertilize = document.getElementById('btnFertilize');
+        const btnRemove = document.getElementById('btnRemove');
+        const closePopup = document.getElementById('closePopup');
+
+        // === 生成飘落花瓣 ===
+        const petalsContainer = document.getElementById('petals');
+        const petalEmojis = ['🌸', '🍃', '🌺', '🌷', '💮', '🍂', '🌼', '✿', '🌻', '🍀'];
+        for (let i = 0; i < 35; i++) {
+            const petal = document.createElement('span');
+            petal.className = 'petal';
+            petal.textContent = petalEmojis[Math.floor(Math.random() * petalEmojis.length)];
+            petal.style.left = Math.random() * 100 + '%';
+            petal.style.setProperty('--dur', (Math.random() * 10 + 8) + 's');
+            petal.style.setProperty('--delay', (Math.random() * 10) + 's');
+            petal.style.setProperty('--rot', (Math.random() * 720 - 360) + 'deg');
+            petal.style.setProperty('--drift', (Math.random() * 160 - 80) + 'px');
+            petal.style.fontSize = (Math.random() * 0.8 + 0.8) + 'rem';
+            petalsContainer.appendChild(petal);
+        }
+
+        // === 获取成长阶段信息 ===
+        function getStageInfo(growth) {
+            if (growth >= 100) return { stage: 3, label: '🌸 完全绽放', cls: 'flower-stage-3' };
+            if (growth >= 75)  return { stage: 2, label: '🌿 含苞待放', cls: 'flower-stage-2' };
+            if (growth >= 50)  return { stage: 2, label: '🪴 茁壮成长', cls: 'flower-stage-2' };
+            if (growth >= 25)  return { stage: 1, label: '🌿 嫩芽初现', cls: 'flower-stage-1' };
+            return { stage: 0, label: '🌱 刚种下', cls: 'flower-stage-0' };
+        }
+
+        // === 渲染花园格子 ===
+        function renderGarden() {
+            gardenGrid.innerHTML = '';
+            gardenPlots.forEach((plot, index) => {
+                const div = document.createElement('div');
+                div.className = 'garden-plot';
+
+                if (plot) {
+                    const flower = flowerTypes.find(f => f.id === plot.flowerType);
+                    const si = getStageInfo(plot.growth);
+                    div.classList.add('planted');
+                    div.innerHTML = `
+                        <span class="${si.cls}">${flower.emoji}</span>
+                        <div class="growth-bar-wrap">
+                            <div class="growth-bar-fill" style="width:${plot.growth}%;"></div>
+                        </div>
+                    `;
+                    div.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        openPopup(index);
+                    });
+                } else {
+                    div.classList.add('empty');
+                    div.textContent = '🪹';
+                    div.addEventListener('click', () => plantFlower(index));
+                }
+
+                gardenGrid.appendChild(div);
             });
+            updateStats();
+        }
 
-            grid.appendChild(card);
+        // === 渲染花朵选择卡片 ===
+        function renderFlowerCards() {
+            flowersRow.innerHTML = '';
+            flowerTypes.forEach(flower => {
+                const card = document.createElement('div');
+                card.className = 'flower-card';
+                if (flower.id === selectedFlowerId) {
+                    card.classList.add('selected');
+                }
+                card.innerHTML = `
+                    <span class="card-emoji">${flower.emoji}</span>
+                    <span class="card-name">
+                        <span class="card-color-dot" style="background:${flower.dotColor};"></span>
+                        ${flower.name}
+                    </span>
+                `;
+                card.addEventListener('click', () => {
+                    selectedFlowerId = flower.id;
+                    renderFlowerCards();
+                    updateSelectionBar();
+                });
+                flowersRow.appendChild(card);
+            });
+        }
+
+        // === 更新选中提示栏 ===
+        function updateSelectionBar() {
+            if (selectedFlowerId) {
+                const flower = flowerTypes.find(f => f.id === selectedFlowerId);
+                const emptyPlots = gardenPlots.filter(p => p === null).length;
+                selectionBar.innerHTML = `
+                    <span>已选中：</span>
+                    <span style="font-size:1.4rem;">${flower.emoji}</span>
+                    <span class="selected-name">${flower.name}</span>
+                    <span class="hint">— 点击空地种植（剩余 ${emptyPlots} 块空地）</span>
+                `;
+            } else {
+                selectionBar.innerHTML = '<span class="hint">👆 先选一种花，再点击空地种植</span>';
+            }
+        }
+
+        // === 种植 ===
+        function plantFlower(index) {
+            if (!selectedFlowerId) {
+                shakeElement(selectionBar);
+                return;
+            }
+            if (gardenPlots[index]) return;
+
+            gardenPlots[index] = {
+                flowerType: selectedFlowerId,
+                growth: 5,       // 初始浇了一点点水
+                waterCount: 1,
+                fertCount: 0,
+            };
+            stats.totalPlanted++;
+
+            // 种植动画
+            renderGarden();
+            updateSelectionBar();
+
+            // 水滴动画
+            const plotEl = gardenGrid.children[index];
+            spawnWaterDrops(plotEl, 3);
+        }
+
+        // === 打开操作弹窗 ===
+        function openPopup(index) {
+            const plot = gardenPlots[index];
+            if (!plot) return;
+            popupTargetIndex = index;
+            const flower = flowerTypes.find(f => f.id === plot.flowerType);
+            const si = getStageInfo(plot.growth);
+
+            popupEmoji.textContent = flower.emoji;
+            popupName.textContent = flower.name;
+            popupStage.textContent = si.label;
+            popupGrowthBar.style.width = plot.growth + '%';
+
+            // 绽放状态下隐藏施肥按钮
+            if (plot.growth >= 100) {
+                btnFertilize.style.display = 'none';
+                btnWater.style.display = 'none';
+                popupStage.textContent = '🌸 已完全绽放！太美了～';
+            } else {
+                btnFertilize.style.display = '';
+                btnWater.style.display = '';
+            }
+
+            actionPopup.classList.add('show');
+        }
+
+        function closeActionPopup() {
+            actionPopup.classList.remove('show');
+            popupTargetIndex = null;
+        }
+
+        // === 浇水 ===
+        btnWater.addEventListener('click', () => {
+            if (popupTargetIndex === null) return;
+            const plot = gardenPlots[popupTargetIndex];
+            if (!plot || plot.growth >= 100) return;
+
+            plot.growth = Math.min(100, plot.growth + 25);
+            plot.waterCount++;
+            stats.totalWatered++;
+
+            popupGrowthBar.style.width = plot.growth + '%';
+            const si = getStageInfo(plot.growth);
+            popupStage.textContent = si.label;
+
+            if (plot.growth >= 100) {
+                btnFertilize.style.display = 'none';
+                btnWater.style.display = 'none';
+                popupStage.textContent = '🌸 已完全绽放！太美了～';
+            }
+
+            const plotEl = gardenGrid.children[popupTargetIndex];
+            spawnWaterDrops(plotEl, 5);
+            renderGarden();
         });
+
+        // === 施肥 ===
+        btnFertilize.addEventListener('click', () => {
+            if (popupTargetIndex === null) return;
+            const plot = gardenPlots[popupTargetIndex];
+            if (!plot || plot.growth >= 100) return;
+
+            plot.growth = Math.min(100, plot.growth + 35);
+            plot.fertCount++;
+            stats.totalFertilized++;
+
+            popupGrowthBar.style.width = plot.growth + '%';
+            const si = getStageInfo(plot.growth);
+            popupStage.textContent = si.label;
+
+            if (plot.growth >= 100) {
+                btnFertilize.style.display = 'none';
+                btnWater.style.display = 'none';
+                popupStage.textContent = '🌸 已完全绽放！太美了～';
+            }
+
+            const plotEl = gardenGrid.children[popupTargetIndex];
+            spawnFertileSparks(plotEl, 6);
+            renderGarden();
+        });
+
+        // === 铲除 ===
+        btnRemove.addEventListener('click', () => {
+            if (popupTargetIndex === null) return;
+            gardenPlots[popupTargetIndex] = null;
+            closeActionPopup();
+            renderGarden();
+            updateSelectionBar();
+        });
+
+        // === 关闭弹窗 ===
+        closePopup.addEventListener('click', closeActionPopup);
+        actionPopup.addEventListener('click', (e) => {
+            if (e.target === actionPopup) closeActionPopup();
+        });
+
+        // === 水滴动画 ===
+        function spawnWaterDrops(targetEl, count) {
+            const rect = targetEl.getBoundingClientRect();
+            for (let i = 0; i < count; i++) {
+                const drop = document.createElement('span');
+                drop.className = 'water-drop';
+                drop.textContent = '💧';
+                drop.style.position = 'fixed';
+                drop.style.left = (rect.left + Math.random() * rect.width) + 'px';
+                drop.style.top = (rect.top - 10) + 'px';
+                drop.style.animationDelay = (i * 0.08) + 's';
+                drop.style.fontSize = (Math.random() * 0.5 + 0.9) + 'rem';
+                drop.style.zIndex = '200';
+                document.body.appendChild(drop);
+                drop.addEventListener('animationend', () => drop.remove());
+            }
+        }
+
+        // === 施肥闪光动画 ===
+        function spawnFertileSparks(targetEl, count) {
+            const rect = targetEl.getBoundingClientRect();
+            for (let i = 0; i < count; i++) {
+                const spark = document.createElement('span');
+                spark.className = 'fertile-spark';
+                spark.textContent = ['✨', '⭐', '💫', '🌟'][Math.floor(Math.random() * 4)];
+                spark.style.position = 'fixed';
+                spark.style.left = (rect.left + Math.random() * rect.width) + 'px';
+                spark.style.top = (rect.top + rect.height * 0.6) + 'px';
+                spark.style.animationDelay = (i * 0.07) + 's';
+                spark.style.fontSize = (Math.random() * 0.6 + 0.7) + 'rem';
+                spark.style.zIndex = '200';
+                document.body.appendChild(spark);
+                spark.addEventListener('animationend', () => spark.remove());
+            }
+        }
+
+        // === 抖动动画（未选花时点击空地） ===
+        function shakeElement(el) {
+            el.style.animation = 'none';
+            el.offsetHeight; // reflow
+            el.style.animation = 'shake 0.5s ease';
+            setTimeout(() => { el.style.animation = ''; }, 500);
+        }
+
+        // 注入抖动 keyframes
+        const shakeStyle = document.createElement('style');
+        shakeStyle.textContent = `
+            @keyframes shake {
+                0%,100% { transform: translateX(0); }
+                20% { transform: translateX(-8px); }
+                40% { transform: translateX(8px); }
+                60% { transform: translateX(-5px); }
+                80% { transform: translateX(5px); }
+            }
+        `;
+        document.head.appendChild(shakeStyle);
+
+        // === 更新统计 ===
+        function updateStats() {
+            document.getElementById('statPlanted').textContent = stats.totalPlanted;
+            document.getElementById('statWatered').textContent = stats.totalWatered;
+            document.getElementById('statFertilized').textContent = stats.totalFertilized;
+            document.getElementById('statBloomed').textContent = getBloomedCount();
+        }
+
+        // === 键盘关闭弹窗 ===
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeActionPopup();
+        });
+
+        // === 初始化 ===
+        function init() {
+            renderGarden();
+            renderFlowerCards();
+            updateSelectionBar();
+        }
+
+        init();
     </script>
 </body>
 </html>
